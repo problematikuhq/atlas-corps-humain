@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas du corps humain</title>
+<meta name="claude:search" content="Atlas 3D interactif du corps humain en français. On fait pivoter un corps complet, on retire les couches une à une (peau, muscles, os, organes, artères, veines, nerfs, système lymphatique), on touche une structure pour lire son nom français et latin et son rôle, on tire un membre pour voir muscles, veines, artères et nerfs réagir, puis il retombe sous son poids. Ivoire et rouge sur fond bleu pétrole. Aussi : écorché, squelette 3D, planche anatomique, visible body.">
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="theme-color" content="#0a2a32">
+<style>
+:root{color-scheme:dark;--bg:#0f3a44;--deep:#0a2a32;--line:#2f6470;--ink:#f7efdf;--soft:#b9d0d0;--acc:#ff8a66}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:var(--deep);border-radius:8px;padding:0 14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+#stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#1f5a66,var(--bg) 62%)}
+#stage canvas{position:absolute;inset:0;touch-action:none;display:block}
+#top{position:absolute;inset:0 0 auto;padding:12px 16px;display:flex;gap:10px;align-items:start;pointer-events:none}
+#top>*{pointer-events:auto}h1{font:600 clamp(20px,3.4vw,34px)/1.05 Alegreya,Georgia,serif;margin:8px auto 0 0;pointer-events:none;max-width:7em}
+#find{position:relative;width:min(210px,50vw)}#q{width:100%;height:44px;border:1px solid var(--line);background:var(--deep);border-radius:8px;padding:0 12px}
+#q::placeholder{color:var(--soft)}#hits{position:absolute;inset:50px 0 auto auto;width:min(300px,86vw);max-height:44vh;overflow:auto;background:var(--deep);border:1px solid var(--line);border-radius:8px;z-index:3}
+#hits button{display:block;width:100%;border:0;border-radius:0;text-align:left;padding:9px 14px;background:none}#hits button:hover{background:var(--bg)}#hits p{margin:12px 14px}
+#views{position:absolute;right:12px;top:70px;display:grid;gap:6px}#views button{padding:0 10px;font-size:15px}
+#card{position:absolute;left:12px;right:12px;bottom:12px;max-width:430px;background:var(--ink);color:#12272c;border-radius:12px;padding:14px 16px}
+#card h2{font:600 23px/1.1 Alegreya,Georgia,serif;margin:0 44px 0 0}#card i{color:#4b5f62}#card p{margin:6px 0 10px}
+#card button{background:none;border-color:#9aa9a6;color:#12272c;margin-right:6px}#card #shut{position:absolute;right:4px;top:4px;border:0;font-size:24px;margin:0;width:44px;padding:0}
+#card button[aria-pressed=true]{background:#12272c;color:var(--ink)}
+#live{position:absolute;left:12px;top:74px;max-width:min(330px,calc(100% - 110px));margin:0;padding:8px 12px;border-radius:8px;background:#0a2a32d9;pointer-events:none;font-size:15px;line-height:1.3;text-shadow:0 1px 4px var(--deep)}#live b{display:block;font:600 18px/1.15 Alegreya,Georgia,serif}#live .w{color:#ff9d80}#live .s{color:#f3cdbd}#live .v{color:#a9c4ff}#live span{display:block}
+#phy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 6px}#phy select{font:inherit;font-size:15px;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--deep);border-radius:8px;padding:0 6px}#phy button{padding:0 4px;font-size:15px}#phy [aria-pressed=true],#tug[aria-pressed=true]{background:var(--ink);color:#12272c}
+#panel{max-height:56vh;overflow:auto}#case{position:relative;margin:0 0 8px;background:var(--ink);color:#12272c;border-radius:12px;padding:12px 14px;font-size:16px;line-height:1.35}#stage:has(#card:not([hidden])) #case{display:none}
+#case h2{font:600 22px/1.1 Alegreya,Georgia,serif;margin:0 40px 2px 0}#case>i{color:#4b5f62}#case dl{margin:8px 0}#case summary{cursor:pointer;min-height:32px;font-weight:700;text-decoration:underline}#case dt{font-weight:700;color:#8a2f1a;margin-top:7px}#case dd{margin:0}#case a{color:#12272c}#case button,#case select{background:none;border:1px solid #9aa9a6;color:#12272c;border-radius:8px;min-height:44px;padding:0 10px;font:inherit;font-size:15px;margin:0 6px 6px 0}#case button[aria-pressed=true]{background:#12272c;color:var(--ink)}#case #cx{position:absolute;right:4px;top:4px;border:0;font-size:24px;width:44px;padding:0;margin:0}
+#case label{display:flex;align-items:center;gap:10px;margin:4px 0}#case input[type=range]{flex:1;height:36px;accent-color:#b5421f}#stage.break canvas{cursor:crosshair}#hits small{display:block;color:var(--soft)}
+#oops{position:absolute;left:12px;right:12px;top:74px;z-index:4;margin:0;padding:10px 14px;border-radius:8px;background:#5a1508;color:#fff;font-size:15px;user-select:text;overflow-wrap:anywhere}
+#install{width:100%;margin:8px 0 0;background:var(--acc);color:#12272c;border:0;font-weight:700}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:10px;pointer-events:none}#load div{width:220px;height:6px;background:var(--deep);border-radius:3px;overflow:hidden}#load b{display:block;height:100%;width:0;background:var(--acc)}
+#panel{background:var(--deep);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#now{display:flex;justify-content:space-between;align-items:center;gap:10px}#now output{font:600 21px/1.1 Alegreya,Georgia,serif}
+#depth{width:100%;height:36px;margin:0;accent-color:var(--acc);display:block}
+#layers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#layers button{padding:0 4px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px;background:none}
+#layers span{width:13px;height:13px;border-radius:50%;border:2px solid var(--c);flex:none}
+#layers [data-s="2"]{background:var(--bg)}#layers [data-s="2"] span{background:var(--c)}#layers [data-s="1"] span{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}#layers [data-s="0"]{color:var(--soft);border-style:dashed}
+.note{font-size:14px;color:var(--soft);margin:8px 0 0}details.note summary{cursor:pointer;min-height:24px}a{color:var(--ink)}
+@media(min-width:900px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 340px}#panel{padding:28px 24px;overflow:auto}#layers{grid-template-columns:1fr}#phy{grid-template-columns:1fr 1fr;margin:0 0 20px}#phy select{grid-column:1/-1}#panel{max-height:none}#case{position:absolute;margin:0;overflow:auto;left:16px;bottom:16px;width:min(400px,44%);max-height:calc(100% - 130px)}#phy #side{grid-column:auto}#phy select,#phy button{padding:0 12px;font-size:16px;white-space:nowrap}#live{left:16px;top:auto;bottom:16px;max-width:290px}#live.up,#stage:has(#card:not([hidden]),#case:not([hidden])) #live{top:112px;bottom:auto}#stage:has(#case:not([hidden])) #live{left:auto;right:92px;top:70px}#layers button{justify-content:start;padding:0 14px;font-size:17px;gap:12px}#depth{margin:10px 0 20px}#now output{font-size:28px}}
+</style></head><body>
+<div id="app">
+<main id="stage">
+ <div id="top"><h1>Atlas du corps humain</h1><div id="find"><input id="q" type="search" placeholder="Chercher" aria-label="Chercher une structure" autocomplete="off"><div id="hits" hidden></div></div></div>
+ <div id="views"><button data-a="0">Face</button><button data-a="180">Dos</button><button data-a="90">Profil</button><button id="tug" aria-pressed="true">Tirer</button></div>
+ <p id="live" hidden></p>
+ <div id="load" role="status"><span id="msg">Chargement du corps</span><div><b id="bar"></b></div></div>
+ <section id="case" aria-label="Blessure" hidden></section>
+ <section id="card" aria-live="polite" hidden><button id="shut" aria-label="Fermer">×</button><h2 id="nm"></h2><i id="la"></i><p id="ds"></p><button id="iso" aria-pressed="false">Isoler</button><button id="hide">Masquer</button></section>
+</main>
+<aside id="panel">
+ <div id="now"><output id="step" for="depth">Toutes les couches</output><button id="reset">Rétablir</button></div>
+ <button id="install" hidden></button>
+ <input id="depth" type="range" min="0" max="7" step="1" value="0" aria-label="Profondeur de dissection">
+ <div id="phy"><select id="zone" aria-label="Se fixer sur une partie du corps"><option value="">Corps entier</option><option value="tete">Tête et cou</option><option value="tronc">Tronc</option><option value="bras_l">Bras gauche</option><option value="bras_r">Bras droit</option><option value="main_l">Main gauche</option><option value="main_r">Main droite</option><option value="jambe_l">Jambe gauche</option><option value="jambe_r">Jambe droite</option><option value="pied_l">Pied gauche</option><option value="pied_r">Pied droit</option></select><button id="keep" aria-pressed="false">Garder la pose</button><button id="circ" aria-pressed="true">Circulation</button><select id="inj" aria-label="Choisir une blessure"><option value="">Blessures…</option></select><select id="side" aria-label="Côté de la blessure"><option value="_l">Côté gauche</option><option value="_r">Côté droit</option></select><button id="brk" aria-pressed="false">Casser un os</button></div>
+ <div id="layers"></div>
+ <p class="note">Tirez un membre : il suit, puis retombe. Appui long : les tissus s'enfoncent. Glissez sur le fond pour tourner.</p>
+ <details class="note"><summary>Étudier une blessure</summary><p>Choisissez une blessure et un côté, ou cherchez-la par son nom. « Déplacement » ramène les fragments en place ou les écarte. « Casser un os » : touchez n'importe quel os à l'endroit voulu, puis choisissez le type de trait. « Cumuler » garde la blessure en place quand vous en ajoutez une autre.</p></details>
+ <details class="note"><summary>Lire les réactions</summary><p>Un muscle qui travaille gonfle et rougit, un muscle étiré s'affine et pâlit. Quand il se contracte, il comprime les veines et chasse le sang vers le cœur. Touchez une couche pour la rendre pleine, translucide ou masquée. Au clavier : choisissez une partie, placez-vous sur le corps, puis flèches haut et bas (sur une main, elles ferment et ouvrent les doigts).</p></details>
+ <details class="note"><summary>Installer comme une application</summary><p>Ordinateur, depuis Claude : ouvrez cette page dans l'application Claude pour ordinateur, puis « Install as app » dans son menu. Depuis le site web : icône d'installation dans la barre d'adresse de Chrome ou Edge ; sur Android, menu puis « Installer l'application » ; sur iPhone, Safari, Partager, « Sur l'écran d'accueil ». Le site web fonctionne ensuite sans connexion.</p><button id="model" hidden>Enregistrer le modèle 3D (.zip)</button><p id="modelsay" role="status"></p></details>
+ <details class="note"><summary>Sources et limites</summary><p>Corps masculin adulte de référence, à but éducatif et non diagnostique. La gauche et la droite sont celles du corps. Les nerfs, ganglions, muscles de la tête, mandibule, cartilages costaux et disques viennent d'un second modèle, recalé sur ce squelette : leur position est approchée à quelques millimètres près. Vaisseaux lymphatiques non représentés.</p><p>Blessures : illustrations simplifiées, déplacements choisis pour être lisibles. Ligaments, ménisques et dure-mère absents du modèle. Fiches d'aide à l'étude, à confronter au cours et aux recommandations locales ; elles ne servent pas à soigner. Chaque fiche renvoie à un chapitre StatPearls à lire en complément. Seuils des hématomes : <a href="https://braintrauma.org/coma/guidelines/surgical">Brain Trauma Foundation</a> ; pression des loges : <a href="https://www.boa.ac.uk/resource/boast-10-pdf.html">BOAST</a>.</p><p>Mouvement simulé à but pédagogique : amplitudes et masses usuelles d'un adulte de 75 kg, bassin fixe. Le travail musculaire est estimé, pas mesuré ; pouls et gonflement sont exagérés pour être visibles. Mâchoire et rotation de l'avant-bras ne sont pas articulées ; les orteils 2 à 5 bougent ensemble.</p><p>BodyParts3D © The Database Center for Life Science (CC BY 4.0), modifié par <a href="https://github.com/MervinR07/open-anatomy-3d">open-anatomy-3d</a> (CC BY 4.0). Second modèle : <a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Z-Anatomy</a> (G. Kervyn, M. Zielinski), via <a href="https://github.com/authorOd/3d-anatomy-atlas">Svitylo 3D Anatomy Atlas</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>, regroupés et recalés. Le modèle fusionné est partagé sous CC BY-SA 4.0.</p></details>
+</aside></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script>
+// clé | nom | latin | rôle — par couche
+const DATA={
+peau:`skin|Peau|Cutis|Le plus grand organe du corps : barrière contre les infections, régulation de la température et sens du toucher.`,
+muscles:`abdominal_muscles|Muscles abdominaux|Musculi abdominis|Fléchissent et tournent le tronc, protègent les viscères et participent à l'expiration forcée.
+back_muscles|Muscles du dos|Musculi dorsi|Redressent la colonne et maintiennent la posture.
+calf|Muscles du mollet|Musculus triceps surae|Pointent le pied vers le bas : ils propulsent la marche et la course, via le tendon d'Achille.
+chest_muscles|Muscles pectoraux|Musculi pectorales|Ramènent le bras vers l'avant et vers le corps.
+deltoid|Deltoïde|Musculus deltoideus|Donne son galbe à l'épaule et écarte le bras du corps.
+diaphragm|Diaphragme|Diaphragma|Principal muscle de l'inspiration ; il sépare le thorax de l'abdomen.
+foot_muscles|Muscles du pied|Musculi pedis|Soutiennent la voûte plantaire et mobilisent les orteils.
+forearm_muscles|Muscles de l'avant-bras|Musculi antebrachii|Mobilisent le poignet et les doigts par de longs tendons.
+gluteal|Muscles fessiers|Musculi glutei|Étendent la hanche et stabilisent le bassin à chaque pas.
+hamstrings|Ischio-jambiers|Musculi ischiocrurales|Fléchissent le genou et étendent la hanche.
+head_muscles|Muscles de la tête|Musculi capitis|Muscles de la mimique, et masséter et temporal qui ferment la mâchoire.
+hand_muscles|Muscles de la main|Musculi manus|Assurent les mouvements fins des doigts et l'opposition du pouce.
+iliopsoas|Ilio-psoas|Musculus iliopsoas|Principal fléchisseur de la hanche.
+adductors|Adducteurs de la cuisse|Musculi adductores|Rapprochent la cuisse de l'axe du corps.
+intercostals|Muscles intercostaux|Musculi intercostales|Situés entre les côtes, ils mobilisent la cage thoracique pendant la respiration.
+neck_muscles|Muscles du cou|Musculi colli|Tournent et inclinent la tête ; certains aident à avaler.
+pelvic_floor|Plancher pelvien|Diaphragma pelvis|Soutient les organes du bassin et participe à la continence.
+quadriceps|Quadriceps|Musculus quadriceps femoris|Étend le genou ; l'un des muscles les plus puissants du corps.
+rotator_cuff|Coiffe des rotateurs|Musculi supraspinatus, infraspinatus, teres minor et subscapularis|Quatre muscles qui maintiennent la tête de l'humérus dans l'épaule.
+shin_muscles|Muscles antérieurs de la jambe|Musculi cruris|Relèvent le pied et stabilisent la cheville.
+shoulder_muscles|Muscles de la ceinture scapulaire|Musculi cinguli pectoralis|Fixent et orientent la scapula.
+trapezius|Trapèze|Musculus trapezius|Élève, abaisse et rapproche les scapulas.
+upper_arm_muscles|Muscles du bras|Musculi brachii|Biceps et brachial fléchissent le coude, le triceps l'étend.`,
+os:`spine_cervical|Vertèbres cervicales|Vertebrae cervicales|Sept vertèbres qui portent la tête et permettent sa rotation.
+spine_thoracic|Vertèbres thoraciques|Vertebrae thoracicae|Douze vertèbres articulées avec les côtes.
+spine_lumbar|Vertèbres lombaires|Vertebrae lumbales|Cinq vertèbres massives qui supportent le poids du tronc.
+clavicle|Clavicule|Clavicula|Relie le sternum à la scapula et tient l'épaule à distance du thorax.
+foot|Os du pied|Ossa pedis|Vingt-six os disposés en voûte pour amortir et propulser.
+forearm|Radius et ulna|Radius et ulna|Le radius pivote autour de l'ulna pour tourner la paume.
+hand|Os de la main|Ossa manus|Vingt-sept os : carpe, métacarpe et phalanges.
+mandible|Mandibule|Mandibula|Seul os vraiment mobile du crâne, il porte les dents du bas.
+patella|Patella (rotule)|Patella|Protège le genou et augmente le bras de levier du quadriceps.
+pelvis|Bassin et sacrum|Pelvis|Transmet le poids du tronc aux jambes et protège les organes pelviens.
+ribs|Côtes|Costae|Douze paires d'arcs osseux qui protègent le cœur et les poumons.
+costal_cart|Cartilages costaux|Cartilagines costales|Relient les côtes au sternum et donnent sa souplesse au thorax.
+discs|Disques intervertébraux|Disci intervertebrales|Amortisseurs entre les vertèbres ; leur saillie peut comprimer un nerf (hernie discale).
+lower_leg|Tibia et fibula|Tibia et fibula|Le tibia porte le poids, la fibula stabilise la cheville.
+scapula|Scapula (omoplate)|Scapula|Os plat et mobile qui reçoit la tête de l'humérus.
+skull|Crâne|Cranium|Boîte osseuse qui protège l'encéphale et forme la face.
+sternum|Sternum|Sternum|Os plat au centre du thorax, où s'attachent les côtes.
+teeth|Dents et gencives|Dentes et gingivae|Trente-deux dents chez l'adulte, dents de sagesse comprises.
+femur|Fémur|Os femoris|Os le plus long et le plus solide du corps.
+humerus|Humérus|Humerus|Os unique du bras, de l'épaule au coude.`,
+organes:`adrenal|Glande surrénale|Glandula suprarenalis|Produit l'adrénaline, le cortisol et l'aldostérone.
+appendix|Appendice|Appendix vermiformis|Petit prolongement du côlon, riche en tissu lymphoïde.
+bronchi|Bronches|Bronchi|Conduisent l'air de la trachée aux poumons.
+esophagus|Œsophage|Oesophagus|Pousse les aliments du pharynx à l'estomac.
+eye|Œil|Oculus|Capte la lumière et la convertit en signaux nerveux.
+gallbladder|Vésicule et voies biliaires|Vesica biliaris|Stocke la bile puis la libère pour digérer les graisses.
+heart|Cœur|Cor|Pompe musculaire qui propulse environ cinq litres de sang par minute au repos.
+kidney|Rein|Ren|Filtre le sang, produit l'urine et règle l'équilibre en eau et en sels.
+colon|Gros intestin (côlon)|Intestinum crassum|Absorbe l'eau et héberge l'essentiel du microbiote.
+larynx|Larynx|Larynx|Contient les cordes vocales et protège les voies respiratoires.
+liver|Foie|Hepar|Transforme les nutriments, neutralise des toxines et produit la bile.
+lung|Poumon|Pulmo|Fait passer l'oxygène dans le sang et en retire le dioxyde de carbone.
+reproductive|Organes génitaux masculins|Organa genitalia masculina|Produisent les spermatozoïdes et la testostérone.
+pancreas|Pancréas|Pancreas|Sécrète des enzymes digestives, l'insuline et le glucagon.
+pharynx|Pharynx|Pharynx|Carrefour commun à l'air et aux aliments.
+pituitary|Hypophyse|Hypophysis|Petite glande qui commande plusieurs autres glandes hormonales.
+prostate|Prostate|Prostata|Produit une partie du liquide séminal.
+salivary_glands|Glandes salivaires|Glandulae salivariae|Produisent la salive, qui lubrifie et amorce la digestion.
+small_intestine|Intestin grêle|Intestinum tenue|Absorbe l'essentiel des nutriments sur plusieurs mètres.
+stomach|Estomac|Gaster|Brasse les aliments et les mélange à l'acide gastrique.
+tongue|Langue|Lingua|Sert au goût, à la parole et à la déglutition.
+trachea|Trachée|Trachea|Conduit d'air maintenu ouvert par des anneaux de cartilage.
+ureter|Uretère|Ureter|Conduit l'urine du rein à la vessie.
+bladder|Vessie|Vesica urinaria|Réservoir musculaire de l'urine.`,
+arteres:`aorta|Aorte|Aorta|Plus grosse artère du corps, elle part du ventricule gauche.
+arteries_abdomen|Artères de l'abdomen|Arteriae abdominis|Irriguent le foie, l'intestin, la rate et les reins.
+arteries_thorax|Artères du thorax|Arteriae thoracis|Irriguent la paroi thoracique et les organes du thorax.
+arteries_head|Artères de la tête et du cou|Arteriae capitis et colli|Alimentent l'encéphale, la face et le cou.
+arteries_arm|Artères du bras|Arteriae membri superioris|Subclavière, axillaire, brachiale, radiale et ulnaire. Le pouls se prend sur la radiale.
+arteries_leg|Artères de la jambe|Arteriae membri inferioris|Fémorale, poplitée et tibiales, de l'aine jusqu'au pied.
+arteries_pelvis|Artères du bassin|Arteriae pelvis|Branches iliaques vers les organes pelviens et les jambes.
+carotid|Artère carotide|Arteria carotis|Principal apport sanguin de la tête ; son pouls se sent au cou.
+coronary_arteries|Artères coronaires|Arteriae coronariae|Irriguent le muscle cardiaque lui-même.
+pulmonary_vessels|Vaisseaux pulmonaires|Vasa pulmonalia|Artères vers les poumons et veines de retour : ici, ce sont les veines qui portent le sang oxygéné.`,
+veines:`vena_cava_inferior|Veine cave inférieure|Vena cava inferior|Ramène au cœur le sang du bas du corps.
+vena_cava_superior|Veine cave supérieure|Vena cava superior|Ramène au cœur le sang de la tête et des bras.
+veins_abdomen|Veines de l'abdomen|Venae abdominis|Comprennent la veine porte, qui mène au foie le sang venu de l'intestin.
+veins_thorax|Veines du thorax|Venae thoracis|Drainent la paroi et les organes du thorax.
+veins_arm|Veines du bras|Venae membri superioris|Celles du pli du coude servent aux prises de sang.
+veins_leg|Veines de la jambe|Venae membri inferioris|Leurs valvules empêchent le sang de redescendre.
+veins_pelvis|Veines du bassin|Venae pelvis|Drainent les organes pelviens vers la veine cave inférieure.`,
+nerfs:`brain|Cerveau|Cerebrum|Traite les sensations, commande les mouvements volontaires, porte langage et mémoire.
+cerebellum|Cervelet|Cerebellum|Coordonne les gestes, l'équilibre et la précision.
+brainstem|Tronc cérébral|Truncus encephali|Règle respiration, rythme cardiaque et éveil.
+cord|Moelle épinière|Medulla spinalis|Relie l'encéphale au corps et gère de nombreux réflexes.
+roots|Racines et ganglions spinaux|Radices nervorum spinalium|Racines antérieures motrices et postérieures sensitives, avec la queue de cheval en bas.
+n_symp|Tronc sympathique|Truncus sympathicus|Chaîne du système autonome qui prépare le corps à l'action.
+n_cranial|Autres nerfs crâniens|Nervi craniales|Odorat, mouvements des yeux, audition, équilibre, langue et gorge.
+n_facial|Nerf facial (VII)|Nervus facialis|Commande les muscles de l'expression du visage.
+n_optic|Nerf optique (II)|Nervus opticus|Transmet au cerveau les signaux de la rétine.
+n_trigeminal|Nerf trijumeau (V)|Nervus trigeminus|Sensibilité du visage et commande de la mastication.
+n_vagus|Nerf vague (X)|Nervus vagus|Descend jusqu'à l'abdomen ; il ralentit le cœur et stimule la digestion.
+n_brachial|Plexus brachial|Plexus brachialis|Réseau issu de C5 à T1 d'où partent les nerfs du bras.
+n_musculocut|Nerf musculocutané|Nervus musculocutaneus|Commande la flexion du coude.
+n_ulnar|Nerf ulnaire|Nervus ulnaris|Sensible aux chocs à l'intérieur du coude ; il commande une grande part des muscles de la main.
+n_axillary|Nerf axillaire|Nervus axillaris|Commande le deltoïde.
+n_radial|Nerf radial|Nervus radialis|Commande l'extension du coude, du poignet et des doigts.
+n_median|Nerf médian|Nervus medianus|Passe dans le canal carpien ; sensibilité du pouce, de l'index et du majeur.
+n_lumbar|Nerfs du plexus lombaire|Plexus lumbalis|Innervent le bas de la paroi abdominale, l'aine et une partie de la cuisse.
+n_sacral|Nerfs du plexus sacré|Plexus sacralis|Innervent la fesse, le périnée et l'arrière de la cuisse.
+n_obturator|Nerf obturateur|Nervus obturatorius|Commande les adducteurs de la cuisse.
+n_femoral|Nerf fémoral|Nervus femoralis|Commande le quadriceps.
+n_sciatic|Nerf sciatique|Nervus ischiadicus|Nerf le plus volumineux du corps, du bassin à l'arrière du genou.
+n_fibular|Nerf fibulaire|Nervus fibularis|Permet de relever le pied ; vulnérable au col de la fibula.
+n_tibial|Nerf tibial|Nervus tibialis|Commande le mollet et la plante du pied.
+n_intercostal|Nerfs intercostaux|Nervi intercostales|Longent les côtes et innervent la paroi du thorax.`,
+lymphe:`spleen|Rate|Splen|Filtre le sang, recycle les globules rouges et participe à l'immunité.
+thymus|Thymus|Thymus|Lieu de maturation des lymphocytes T, très actif dans l'enfance.
+ln_neck|Ganglions de la tête et du cou|Nodi lymphoidei capitis et colli|Filtrent la lymphe de la tête ; ils gonflent souvent lors d'une angine. Les amygdales sont incluses.
+ln_arm|Ganglions du bras et de l'aisselle|Nodi lymphoidei membri superioris|Drainent le bras et une grande partie du sein.
+ln_thorax|Ganglions du thorax|Nodi lymphoidei thoracis|Drainent les poumons, le cœur et l'œsophage.
+ln_abdomen|Ganglions de l'abdomen|Nodi lymphoidei abdominis|Drainent les organes digestifs et les reins.
+ln_pelvis|Ganglions du bassin|Nodi lymphoidei pelvis|Drainent les organes pelviens.
+ln_leg|Ganglions de la jambe et de l'aine|Nodi lymphoidei membri inferioris|Drainent le membre inférieur.`};
+const LAYERS={peau:['Peau','#d9a07f'],muscles:['Muscles','#a83a3c'],os:['Os','#efe3c6'],organes:['Organes','#d9826b'],arteres:['Artères','#e0322b'],veines:['Veines','#4d7fd6'],nerfs:['Nerfs','#f5cf4a'],lymphe:['Lymphe','#7fc08a']};
+// couleurs naturelles de certaines structures
+const TINT={heart:'#a8332f',liver:'#7d3527',lung:'#dba3a0',kidney:'#93402f',stomach:'#d99a83',small_intestine:'#e0a08c',colon:'#c98a6c',gallbladder:'#6f8f3e',pancreas:'#e0b57a',bladder:'#dcb588',esophagus:'#c47c6c',trachea:'#d8cfc0',bronchi:'#d8cfc0',larynx:'#d8cfc0',eye:'#f4f1ea',adrenal:'#dba64a',brain:'#e3b7a5',cerebellum:'#cf9d8a',brainstem:'#dcc09c',spleen:'#7a3345',thymus:'#cfa28e',teeth:'#fbf7ee',pulmonary_vessels:'#8a5fa8',tongue:'#c9605c',diaphragm:'#a03a35',costal_cart:'#b9cfd0',discs:'#a9c4c8'};
+const STEPS=[ // [titre, états 0 masqué / 1 translucide / 2 plein, dans l'ordre de LAYERS]
+['Toutes les couches','22222222'],['Peau','22222222'],['Muscles','02222222'],['Muscles translucides','01222222'],['Os, vaisseaux et nerfs','00202220'],['Organes','00122110'],['Circulation et nerfs','10002220'],['Squelette','00200000']];
+</script>
+<script type="module">
+const $=i=>document.getElementById(i),fail=e=>{console.error(e);$('load').hidden=false;$('msg').textContent='Le modèle 3D n’a pas pu se charger. Rechargez la page. Détail : '+String(e?.message||e).slice(0,200)};
+const oops=t=>{console.error(t);let p=$('oops');if(!p){p=document.createElement('p');p.id='oops';p.setAttribute('role','alert');$('stage').append(p)}p.textContent='La blessure n’a pas pu s’afficher. Détail à transmettre : '+String(t).replace(/\s+/g,' ').slice(0,300)};
+try{
+const THREE=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js'),{GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import('three/addons/libs/meshopt_decoder.module.js'),B=await import('./physique.js'),X=await import('./blessures.js'),{SCEN}=await import('./scenarios.js');
+const stage=$('stage'),R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});R.localClippingEnabled=true;R.debug.onShaderError=(gl,p,v,f)=>oops('carte graphique, '+[gl.getProgramInfoLog(p),gl.getShaderInfoLog(v),gl.getShaderInfoLog(f)].filter(x=>x?.trim()).join(' | '));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;stage.prepend(R.domElement);
+const scene=new THREE.Scene,cam=new THREE.PerspectiveCamera(28,1,.05,20),ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.minDistance=.25;ctl.maxDistance=8;R.domElement.tabIndex=0;R.domElement.setAttribute('role','img');R.domElement.setAttribute('aria-label','Corps humain en 3D');
+scene.add(new THREE.HemisphereLight('#fff6e8','#2a5560',1.5));
+for(const [c,i,...p] of [['#fff1dc',2.6,1.6,2.6,2.6],['#9fd4e0',1.6,-2.5,1.5,-2.5],['#ffd9c4',.7,-2,.5,2.5]]){const l=new THREE.DirectionalLight(c,i);l.position.set(...p);scene.add(l)}
+let dirty=true;const wake=()=>{dirty=true};ctl.addEventListener('change',wake);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const res=await fetch('atlas.glb');if(!res.ok)throw Error(res.status);
+const rd=res.body.getReader(),parts=[];let got=0;for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('bar').style.width=Math.min(100,got/8819056*100)+'%'}
+const buf=await new Blob(parts).arrayBuffer();
+const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(buf,'');
+
+const INFO={},items=[],names=Object.keys(LAYERS),state={},gone=new Set;let iso=null,sel=null,step=0;
+for(const l in DATA)for(const r of DATA[l].split('\n')){const[k,n,la,d]=r.split('|');INFO[k]={l,n,la,d}}
+// planche initiale : la peau puis les muscles s'arrêtent à un plan sagittal
+const CUT={peau:-.085,muscles:.0};const planes={};for(const l in CUT)planes[l]=new THREE.Plane(new THREE.Vector3(-1,0,0),9);
+const HEART=new THREE.Vector3(.024,1.305,.026),N=B.N,vec=(...a)=>new THREE.Vector3(...a);
+// uniformes communs à toutes les structures ; les tableaux ont une case par os articulé
+const U={uT:{value:0},uBreath:{value:0},uBeat:{value:0},uPick:{value:0},uCirc:{value:0},uPump:{value:new Float32Array(N)},uFoc:{value:new Float32Array(N).fill(1)},uLag:{value:B.lagRest},uPress:{value:new THREE.Vector4},uPDir:{value:vec()},uHeart:{value:HEART},uFx:{value:Array.from({length:4},()=>new THREE.Matrix4)},uFp:{value:Array.from({length:4},()=>new THREE.Vector4)},uFb:{value:Array.from({length:4},()=>new THREE.Vector2(-1,.02))},uBru:{value:Array.from({length:6},()=>new THREE.Vector4)},uMd:{value:[0,1].map(()=>new THREE.Vector4(1,0,0,0))},uMa:{value:[0,1].map(()=>new THREE.Vector3(1,0,0))},uBc:{value:X.BRAIN}};
+const DEF=`uniform float uT,uBreath,uBeat,uPick,uCirc,uSoft,uPhase,uId;uniform vec3 uPDir,uHeart;uniform vec4 uPress,uBru[6];uniform int uKind;varying vec3 vRest;varying float vFoc,vWork;\n`;
+// uKind : 1 artère, 2 veine, 3 muscle, 4 cœur, 5 peau, 6 diaphragme, 7 encéphale, 0 autre
+const VERT=`vec3 P=(bindMatrix*vec4(position,1.)).xyz,Nw=normalize(mat3(bindMatrix)*normal+vec3(1e-7)),D=vec3(0.),lg=vec3(0.);float pump=0.;vFoc=0.;
+for(int i=0;i<4;i++){int b=int(skinIndex[i]+.5);float w=skinWeight[i];pump+=w*uPump[b];vFoc+=w*uFoc[b];lg+=w*uLag[b];}
+vRest=P;vWork=0.;
+float far=distance(P,uHeart),side=1.-smoothstep(.13,.165,abs(P.x));
+D+=uBreath*side*smoothstep(1.02,1.2,P.y)*(1.-smoothstep(1.36,1.43,P.y))*vec3(P.x*.05,.004,.01*smoothstep(-.06,.06,P.z));
+D.z+=uBreath*side*.006*smoothstep(.02,.08,P.z)*smoothstep(.95,1.05,P.y)*(1.-smoothstep(1.08,1.2,P.y));
+if(uKind==1){float ph=fract(uT-far*.167);D+=Nw*.0008*uCirc*smoothstep(0.,.06,ph)*exp(-ph*6.);} // onde de pouls à 7 m/s
+else if(uKind==2)D+=Nw*(.0006*uCirc*smoothstep(.6,1.,fract(far/.18+uPhase))-.0012*pump);
+else if(uKind==3){float m=aMus.x/255.;vec2 q=uAct[int(aMus.y+.5)];D+=Nw*m*q.x;vWork=sqrt(m)*q.y;D+=lg*m*uSoft;}
+else if(uKind==4)D-=(P-uHeart)*.1*uBeat;
+else if(uKind==5)D+=Nw*.005*pump+lg*uSoft;
+else if(uKind==6)D.y-=.01*uBreath;
+
+#ifdef INJ
+if(uKind==7)for(int k=0;k<2;k++)if(uMd[k].w>0.){vec3 c=P-uBc;float r=length(c);c/=max(r,1e-4);float x=min(1.,acos(clamp(dot(c,uMd[k].xyz),-1.,1.))/uMa[k].x);D-=c*uMd[k].w*(uMa[k].z>.5?1.-pow(x,6.):1.-x*x)*smoothstep(.02,.065,r);D.x-=sign(uMd[k].x)*uMa[k].y*(1.-smoothstep(.02,.065,r));} // l'hématome creuse l'encéphale et pousse la ligne médiane
+if(uShr.x<1.)D+=(vec3(sign(P.x)*.03,1.3,-.02)-P)*(1.-uShr.x);D.x+=uShr.y*smoothstep(1.18,1.26,P.y)*(1.-smoothstep(1.4,1.47,P.y));
+if(uKind==5)for(int k=0;k<6;k++)if(uBru[k].w>0.){vec3 c=P-uBru[k].xyz;D+=Nw*uBru[k].w*.16*exp(-dot(c,c)/(uBru[k].w*uBru[k].w*.6));} // gonflement
+#endif
+vec3 dp=P-uPress.xyz;float gs=exp(-dot(dp,dp)/.0009)*uPress.w*uSoft;D+=uPDir*gs;
+objectNormal=mat3(bindMatrixInverse)*(Nw+dp*2222.*gs*dot(uPDir,Nw));`;
+// découpe d'une fracture, au pixel près : le fragment n'est que la part de l'os du bon côté de chaque coupe
+const CUTS=`uniform int uNc,uPiece;uniform vec4 uCa[4],uCb[4],uCs[4],uCj[4];uniform vec3 uCe[4];
+float sdc(int k,vec3 p){vec3 q=p-uCs[k].xyz,n=uCa[k].xyz;float h=dot(p,n)+uCa[k].w;
+ if(uCj[k].y>0.)h-=uCj[k].y*atan(dot(q,cross(n,uCe[k])),dot(q,uCe[k]))*.159;
+ float j=uCj[k].x*(sin(p.x*700.+sin(p.y*530.)*2.)+sin(p.z*810.+p.x*390.)+.6*sin(p.y*1700.+p.z*1300.))*.45;
+ return min(min(h+j,dot(p,uCb[k].xyz)+uCb[k].w),uCs[k].w-length(q)+j);}\n`;
+const noCut=()=>({uShr:{value:new THREE.Vector2(1,0)},uHard:{value:0},uPc:{value:new THREE.Matrix4},uNc:{value:0},uPiece:{value:0},uCa:{value:v4()},uCb:{value:v4()},uCs:{value:v4()},uCj:{value:v4()},uCe:{value:Array.from({length:4},()=>vec())}}),v4=()=>Array.from({length:4},()=>new THREE.Vector4);
+const inject=u=>sh=>{Object.assign(sh.uniforms,U,u);
+ sh.vertexShader=`attribute vec2 aMus;uniform vec2 uAct[8];uniform float uPump[${N}],uFoc[${N}];uniform vec3 uLag[${N}];uniform float uHard;uniform vec2 uShr;uniform mat4 uPc,uFx[4];uniform vec4 uFp[4],uMd[2];uniform vec2 uFb[4];uniform vec3 uMa[2],uBc;\n`+DEF+sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+VERT).replace('#include <begin_vertex>','vec3 transformed=(bindMatrixInverse*vec4(P+D,1.)).xyz;')
+ .replace('#include <skinbase_vertex>',`#include <skinbase_vertex>
+#ifdef INJ
+mat4 fxm=uPc;if(uHard<.5)for(int k=0;k<4;k++)if(uFb[k].x>=0.){float s=smoothstep(-uFb[k].y,uFb[k].y,dot(uFp[k],vec4(P,1.)));if(s>0.){fxm=mat4(1.)*(1.-s)+uFx[k]*s;vec4 e=step(abs(skinIndex-uFb[k].x),vec4(.5));if(e.x>0.)boneMatX=boneMatX*fxm;if(e.y>0.)boneMatY=boneMatY*fxm;if(e.z>0.)boneMatZ=boneMatZ*fxm;if(e.w>0.)boneMatW=boneMatW*fxm;}}
+if(uHard>.5){boneMatX=boneMatX*uPc;boneMatY=boneMatY*uPc;boneMatZ=boneMatZ*uPc;boneMatW=boneMatW*uPc;}
+#endif`)
+ .replace('#include <project_vertex>','#include <project_vertex>\nif(uKind==5){vec4 q=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+.014,1.);gl_Position.z=q.z/q.w*gl_Position.w;}'); // la peau passe devant un muscle gonflé
+ sh.fragmentShader=DEF+'#ifdef CUT\n'+CUTS+'#endif\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`#ifdef CUT
+vec3 fw=fwidth(vRest);
+#endif
+#include <clipping_planes_fragment>
+if(vFoc<.5)discard;
+#ifdef CUT
+float edge=9.;bool off=false; // Direct3D refuse une dérivée ou un discard dans une boucle : calculés avant et après
+for(int k=0;k<4;k++)if(k<uNc){float h=sdc(k,vRest);
+ if(uCj[k].z>.5){float w=max(.0007,dot(abs(uCa[k].xyz),fw)*1.1),e=dot(vRest,uCa[k].xyz)+uCa[k].w+uCj[k].x*(sin(vRest.x*300.)+sin(vRest.y*410.+vRest.z*260.));if(length(vRest-uCs[k].xyz)<uCs[k].w&&abs(e)<w)edge=0.;}
+ else{if((k==uPiece-1&&h<0.)||(k>=uPiece&&h>0.))off=true;if(k>=uPiece-1)edge=min(edge,abs(h));}}
+if(off)discard;
+#endif
+`)
+ .replace('#include <color_fragment>',`#include <color_fragment>
+ float wk=max(vWork,0.),st=max(-vWork,0.),glow=0.;diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.9,.09,.05),wk*.7),vec3(.95,.72,.64),st*.6);
+ #ifdef CUT
+if(uNc>0){if(!gl_FrontFacing)diffuseColor.rgb=vec3(.42,.07,.05);diffuseColor.rgb=mix(vec3(.38,.03,.02),diffuseColor.rgb,smoothstep(.0004,.0016,edge));}
+#endif
+#ifdef INJ
+ if(uKind==5)for(int k=0;k<6;k++)if(uBru[k].w>0.){float b=.72*(1.-smoothstep(.35,1.05,distance(vRest,uBru[k].xyz)/uBru[k].w));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.07,.25),b);if(opacity>.1)diffuseColor.a=max(diffuseColor.a,b);}
+#endif
+ if(opacity<.99&&opacity>.1)diffuseColor.a=max(diffuseColor.a,wk*.75);
+ float fr=distance(vRest,uHeart);if(uKind==1){float ph=fract(uT-fr*.167);glow=uCirc*exp(-ph*6.);}else if(uKind==2)glow=uCirc*smoothstep(.6,1.,fract(fr/.18+uPhase));`)
+ .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuse*glow*.7+vec3(.45,.04,.02)*wk;')
+ .replace('#include <dithering_fragment>','#include <dithering_fragment>\nif(uPick>.5)gl_FragColor=vec4(vRest,uId);')};
+const bit=B.BONES.map((b,i)=>B.root(i)); // 32 bits au plus : un doigt compte comme sa main
+const found=[];gltf.scene.updateMatrixWorld(true);
+gltf.scene.traverse(o=>{if(!o.isMesh)return;let key=o.name;if(!INFO[key.replace(/_[lr]$/,'')]&&o.parent)key=o.parent.name;const base=key.replace(/_[lr]$/,''),f=INFO[base];if(!f){console.warn('sans fiche',o.name);return}found.push([o,key,base,f])});
+const bones=B.BONES.map(b=>{const o=new THREE.Bone;o.position.copy(b.c);return o}),rig=new THREE.Group,W=new Float32Array(N);rig.add(...bones);scene.add(rig);rig.updateMatrixWorld(true);
+const skel=new THREE.Skeleton(bones);
+$('msg').textContent='Pose des articulations';let pause=performance.now();
+for(const[o,key,base,f]of found){
+ if(performance.now()-pause>40){await new Promise(r=>setTimeout(r));pause=performance.now()}
+ const c=new THREE.Color(TINT[base]||LAYERS[f.l][1]);if(!TINT[base]&&f.l==='muscles'){let h=0;for(const x of base)h=(h*31+x.charCodeAt())%97;c.offsetHSL(h/97*-.012,0,h/97*.07-.03)}
+ const g=o.geometry.attributes.skinIndex?o.geometry.clone():o.geometry;if(!g.attributes.normal)g.computeVertexNormals();const pos=g.attributes.position,n=pos.count,si=new Uint8Array(n*4),sw=new Uint8Array(n*4),mus=B.MUSCLES[key],am=mus&&new Uint8Array(n*2),v=vec();let mask=0;
+ g.computeBoundingBox();const box=g.boundingBox.clone().applyMatrix4(o.matrixWorld),mid=box.getCenter(vec()),half=box.getSize(vec()).multiplyScalar(.5);let part,ext;if(mus){const p=new Float32Array(n*3);for(let i=0;i<n;i++)v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);part=B.parts(key,p,g.index.array);ext=mus.map(()=>new THREE.Box3);for(let i=0;i<n;i++)ext[part[i]].expandByPoint(v.fromArray(p,i*3))}
+ for(let i=0;i<n;i++){v.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);B.weigh(base,v.x,v.y,v.z,W);
+  const lim=Math.abs(v.x)>.19&&v.y<.9||v.y<.52?N:19;let left=255;for(let k=0;k<4;k++){let m=0;for(let b=1;b<lim;b++)if(W[b]>W[m])m=b;const w=k===3?0:Math.min(left,Math.round(W[m]*255));si[i*4+k]=m;sw[i*4+k]=w;left-=w;if(W[m]>.5)mask|=1<<bit[m];W[m]=-1}
+  sw[i*4]+=left; // somme exacte, sinon la surface se fissure
+  if(am){const e=ext[part[i]],t=(2*v.y-e.min.y-e.max.y)/(e.max.y-e.min.y);am[i*2]=Math.round((1-t*t)*B.flesh(base,v.y)*Math.abs(B.front(base,v.y,v.z))*255);am[i*2+1]=part[i]}}
+ g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4,true));if(am)g.setAttribute('aMus',new THREE.BufferAttribute(am,2));
+ const u={...noCut(),uAct:{value:Array.from({length:8},()=>new THREE.Vector2)},uPhase:{value:0},uId:{value:items.length+1},uSoft:{value:{peau:1,muscles:.85,os:0,organes:.7}[f.l]??.8},uKind:{value:f.l==='arteres'?1:f.l==='veines'?2:mus?3:base==='heart'?4:f.l==='peau'?5:base==='diaphragm'?6:/^(brain|cerebellum|brainstem|pituitary)$/.test(base)?7:0}};u.uHard.value=f.l==='os'?1:0;
+ const mat=new THREE.MeshStandardMaterial({color:c,roughness:f.l==='os'?.75:.55,metalness:0,side:f.l==='peau'||f.l==='muscles'?THREE.DoubleSide:THREE.FrontSide,clippingPlanes:planes[f.l]?[planes[f.l]]:null});mat.onBeforeCompile=inject(u);mat.customProgramCacheKey=()=>'corps';
+ const m=new THREE.SkinnedMesh(g,mat);m.name=key;m.matrixAutoUpdate=false;m.matrix.copy(o.matrixWorld);m.matrixWorld.copy(o.matrixWorld);m.frustumCulled=false;m.bind(skel,o.matrixWorld);
+ m.userData={part,amp:ext?.map(e=>Math.min(.012,Math.max(.002,.13*Math.min(e.max.x-e.min.x,e.max.z-e.min.z)))),key,base,l:f.l,a:1,u,mus,mask,box,side:key.endsWith('_l')?'côté gauche':key.endsWith('_r')?'côté droit':''};items.push(m);scene.add(m)}
+{const f=items.find(o=>o.userData.key==='femur_l');console.assert(f&&f.userData.box.containsPoint(B.BONES[B.ix('thigh_l')].c)&&f.userData.box.containsPoint(B.BONES[B.ix('shank_l')].c),'le squelette articulé ne tombe pas sur les os')}
+window.atlas={items,state,cam,ctl,B,U};
+// boîte d'une structure dans la pose actuelle
+const boxOf=o=>{const b=o.userData.box.clone(),c=b.getCenter(vec());B.weigh(o.userData.base,c.x,c.y,c.z,W);const i=W.indexOf(Math.max(...W));return b.applyMatrix4(new THREE.Matrix4().multiplyMatrices(bones[i].matrixWorld,skel.boneInverses[i]))};
+
+// se fixer sur une partie : le reste du corps disparaît
+const Z3=(a,b,c,d,e,f)=>new THREE.Box3(vec(a,b,c),vec(d,e,f)),limb=(n,s)=>n.map(x=>x+s);
+const ZONES={tete:[['neck','head'],Z3(-.1,1.42,-.12,.1,1.72,.12),'neck.flex',30],tronc:[['pelvis','lumbar','thorax','girdle_l','girdle_r'],Z3(-.2,.76,-.13,.2,1.46,.15),'thorax.flex',30]};
+for(const[s,x]of[['_l',1],['_r',-1]]){ZONES['bras'+s]=[[...limb(['girdle','uarm','farm','hand'],s),...B.FINGERS(s)],Z3(x>0?.02:-.4,.7,-.1,x>0?.4:-.02,1.5,.2),'farm'+s+'.flex',x*50];ZONES['main'+s]=[[...limb(['farm','hand'],s),...B.FINGERS(s)],Z3(x>0?.2:-.34,.72,-.02,x>0?.34:-.2,.98,.11),B.FINGERS(s).map(f=>f+'.flex'),x*25];ZONES['jambe'+s]=[limb(['thigh','shank','foot','genou','hallux','orteils'],s),Z3(x>0?0:-.2,0,-.2,x>0?.2:0,.96,.3),'shank'+s+'.flex',x*80];ZONES['pied'+s]=[limb(['shank','foot','genou','hallux','orteils'],s),Z3(x>0?.03:-.18,-.01,-.09,x>0?.18:-.03,.2,.15),limb(['foot','hallux','orteils'],s).map(f=>f+'.flex'),x*55]}
+let zone='',zbits=0;
+const goal=o=>{const u=o.userData;if(u.cut)return 0;if(zbits&&!(u.mask&zbits)&&u.key!==iso)return 0;if(u.l==='sang')return iso&&iso!==u.key?0:1;if(iso)return u.key===iso?1:u.l==='os'?.1:0;if(gone.has(u.key))return 0;return[0,u.l==='peau'?.16:.22,1][state[u.l]]};
+const paint=(o,a)=>{const m=o.material,t=a<.99;o.userData.a=a;o.visible=a>.01;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}m.opacity=a;o.renderOrder=t?(o.userData.l==='peau'?3:2):0};
+let fading=false;const refresh=()=>{fading=true;wake();
+ for(const l in CUT)planes[l].constant=step===0&&!iso?CUT[l]:9;
+ for(const b of $('layers').children){const s=state[b.dataset.l];b.dataset.s=s;b.setAttribute('aria-label',LAYERS[b.dataset.l][0]+' : '+['masquée','translucide','pleine'][s])}
+ for(const o of items){const on=sel===o||sel&&o.userData.pc&&sel.userData.key===o.userData.key&&sel.userData.comp===o.userData.comp;o.material.emissive.set(on?'#ff5a2a':'#000000').multiplyScalar(on?.55:0)}
+ $('iso').setAttribute('aria-pressed',!!iso)};
+const setStep=i=>{step=+i;$('depth').value=i;$('step').textContent=STEPS[i][0];$('depth').setAttribute('aria-valuetext',STEPS[i][0]);names.forEach((l,k)=>state[l]=+STEPS[i][1][k]);iso=null;refresh()};
+$('layers').innerHTML=names.map(l=>`<button data-l="${l}" style="--c:${LAYERS[l][1]}"><span></span>${LAYERS[l][0]}</button>`).join('');
+$('layers').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l;state[l]=(state[l]+2)%3;iso=null;if(step===0&&CUT[l]!==undefined)step=-1;$('step').textContent='Vue personnalisée';refresh()};
+$('depth').oninput=e=>setStep(e.target.value);
+
+const ease=t=>t*t*(3-2*t);let fly=null;
+const frame=(box,ang)=>{const c=box.getCenter(new THREE.Vector3),s=box.getSize(new THREE.Vector3),v=Math.tan(cam.fov*Math.PI/360),fr=1-(lift[0]+lift[1])/stage.clientHeight,d=Math.max(s.y/2/v/fr,Math.hypot(s.x,s.z)/2/v/cam.aspect/(1-lift[2]/stage.clientWidth))*1.12+s.z/2;const cur=Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z),a=ang===undefined?cur:ang*Math.PI/180;
+ const to=c.clone().add(new THREE.Vector3(Math.sin(a)*d,d*.03,Math.cos(a)*d));if(still||!dirtyOnce){cam.position.copy(to);ctl.target.copy(c);ctl.update();dirtyOnce=true;wake()}else fly={t:0,p:cam.position.clone(),q:ctl.target.clone(),to,c}};
+let dirtyOnce=false;const all=new THREE.Box3;for(const o of items)all.union(o.userData.box);const home=()=>iso&&sel?boxOf(sel).expandByScalar(.05):zone?ZONES[zone][1]:all;
+const partOf=h=>{const u=h?.o.userData;if(u?.l==='os'){const m=meshOf(u.key);return X.nearest(m,h.p)?.name||''}if(!u?.mus?.[0].name)return'';const p=h.o.geometry.attributes.position,v=vec();let d=9,k=0;for(let i=0;i<p.count;i++){const e=v.fromBufferAttribute(p,i).applyMatrix4(h.o.matrixWorld).distanceToSquared(h.p);if(e<d){d=e;k=u.part[i]}}return u.mus[k].name};
+const pick=(o,zoom,h)=>{sel=o;iso=iso&&o?o.userData.key:null;$('card').hidden=!o;if(o){const u=o.userData,f=INFO[u.base];const pn=partOf(h);$('nm').textContent=(pn||f.n)+(u.side&&!/(gauche|droit)$/.test(pn)?', '+u.side:'');$('la').textContent=pn&&pn!==f.n?'Groupe : '+f.n:f.la;$('ds').textContent=f.d;$('iso').hidden=!!u.pc;free();if(zoom){frame(boxOf(o).expandByScalar(.06))}}else free();refresh()};
+$('shut').onclick=()=>{iso=null;pick(null)};
+$('iso').onclick=()=>{if(!sel)return;iso=iso?null:sel.userData.key;refresh();frame(home())};
+$('hide').onclick=()=>{if(!sel)return;gone.add(sel.userData.key);iso=null;pick(null)};
+$('reset').onclick=()=>{gone.clear();heal();setZone('');B.reset();sync(0);last3=[];$('live').hidden=true;pick(null);setStep(0);frame(all,14)};
+const setZone=z=>{zone=$('zone').value=z;zbits=0;$('live').classList.toggle('up',!!z);U.uFoc.value.fill(z?0:1);if(z)for(const n of ZONES[z][0]){const i=B.ix(n);zbits|=1<<bit[i];U.uFoc.value[i]=1}};
+// sur une main ou un pied, l'avant-bras ou la jambe reste fixe pour montrer les tendons au travail
+const moves=d=>!/^(main|pied)/.test(zone)||bit[d.b]===B.ix((zone[0]==='m'?'hand':'foot')+zone.slice(-2));
+$('zone').onchange=e=>{const z=e.target.value;setZone(z);$('card').hidden=true;sel=iso=null;free();if(z&&step<2&&step>=0)setStep(3);else refresh();frame(home(),z?ZONES[z][3]:14)};
+const press1=(b,on)=>b.setAttribute('aria-pressed',on);let tug=true,keep=false,circ=!still;press1($('circ'),circ);
+$('tug').onclick=()=>press1($('tug'),tug=!tug);$('circ').onclick=()=>{press1($('circ'),circ=!circ);wake()};$('keep').onclick=()=>{press1($('keep'),keep=!keep);if(!keep)B.relax();B.wake()};
+$('views').onclick=e=>{const a=e.target.dataset.a;if(a!==undefined)frame(home(),+a)};
+
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/gi,'oe').toLowerCase();
+$('q').oninput=()=>{const w=plain($('q').value.trim()),h=$('hits');h.hidden=!w;if(!w)return;const c=SCEN.filter(x=>plain(x.n+' '+x.g+' '+x.c).includes(w)).slice(0,12),f=items.filter(o=>!o.userData.pc&&o.userData.l!=='sang'&&plain(INFO[o.userData.base].n+' '+INFO[o.userData.base].la).includes(w)).slice(0,30);const inj=c.map(x=>{const b=document.createElement('button'),m=document.createElement('small');b.textContent=x.n;m.textContent='Blessure : '+x.g;b.append(m);b.onclick=()=>{h.hidden=true;$('q').value='';$('q').blur();injure(x.id)};return b});h.replaceChildren(...f.map(o=>{const b=document.createElement('button');b.textContent=INFO[o.userData.base].n+(o.userData.side?', '+o.userData.side:'');b.onclick=()=>{h.hidden=true;$('q').value='';$('q').blur();gone.delete(o.userData.key);iso=o.userData.key;pick(o,true)};return b}),...inj);if(!f.length&&!c.length){const p=document.createElement('p');p.textContent='Aucune structure trouvée.';h.append(p)}};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('hits').querySelector('button')?.click();if(e.key==='Escape'){$('q').value='';$('hits').hidden=true}};
+
+// pointage par le GPU : un pixel qui rend la structure et le point du corps au repos
+const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}),px=new Uint16Array(4);
+const shoot=(e,ok)=>{const r=R.domElement.getBoundingClientRect(),v={...cam.view},was=items.map(o=>[o.visible,o.material.depthWrite]);
+ for(const o of items){o.visible=ok(o);o.material.blending=THREE.NoBlending;o.material.depthWrite=true}
+ cam.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX+e.clientX-r.left,v.offsetY+e.clientY-r.top,1,1);U.uPick.value=1;R.setRenderTarget(rt);R.clear();R.render(scene,cam);R.readRenderTargetPixels(rt,0,0,1,1,px);R.setRenderTarget(null);U.uPick.value=0;
+ cam.setViewOffset(v.fullWidth,v.fullHeight,v.offsetX,v.offsetY,v.width,v.height);items.forEach((o,i)=>{[o.visible,o.material.depthWrite]=was[i];o.material.blending=THREE.NormalBlending});
+ const[x,y,z,id]=Array.from(px,THREE.DataUtils.fromHalfFloat),o=items[Math.round(id)-1];if(!o)return null;
+ const p=vec(x,y,z);B.weigh(o.userData.base,x,y,z,W);const w=vec();let b=0;for(let i=0;i<N;i++)if(W[i]){w.addScaledVector(B.toWorld(i,p),W[i]);if(W[i]>W[b])b=i}return{o,p,w,b}};
+// ignore le translucide si du plein est derrière
+const hit=e=>shoot(e,o=>goal(o)>.9)||shoot(e,o=>goal(o)>.05);
+// glisser sur le corps = tirer ; rester appuyé = enfoncer ; toucher = sélectionner ; glisser sur le fond = tourner
+let g=null;const el=R.domElement,ray=new THREE.Raycaster,plane=new THREE.Plane,dent={x:0,v:0,to:0};
+const aim=e=>{const r=el.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);return ray.ray};
+const letGo=()=>{if(!g)return;clearTimeout(g.timer);if(g.mode==='pull')B.drop(keep||posed);dent.to=0;g=null;ctl.enabled=true;B.wake()};
+const push=()=>{if(!g?.h||g.mode||g.h.o.userData.l==='os')return;g.mode='push';const d=aim(g.e).direction.clone(),b=shoot(g.e,o=>o.userData.l==='os'),far=b?b.w.distanceTo(g.h.w):9;dent.to=Math.min(.022,far*.6);
+ U.uPDir.value.copy(d).applyQuaternion(B.pose.Q[g.h.b].clone().invert());U.uPress.value.set(g.h.p.x,g.h.p.y,g.h.p.z,0);dent.x=dent.v=0;say(partOf(g.h)||INFO[g.h.o.userData.base].n,[['s',far<9?`Os à ${Math.round(far*1000)} mm sous le doigt`:'Pas d’os sous le doigt']]);wake()};
+stage.addEventListener('pointerdown',e=>{if(e.target!==el)return;$('hits').hidden=true;fly=null;if(brk&&e.isPrimary&&!e.button&&!g){g={e,h:shoot(e,o=>o.userData.l==='os'&&goal(o)>.05),x:e.clientX,y:e.clientY,id:e.pointerId};return}if(g||!e.isPrimary){letGo();g=null;return}if(e.button)return;
+ const h=hit(e);g={e,h,x:e.clientX,y:e.clientY,id:e.pointerId};if(h&&tug&&B.chain(h.b).some(moves)){ctl.enabled=false;el.setPointerCapture(e.pointerId);g.timer=setTimeout(push,350)}},true);
+el.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(g.mode==='push'&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>14){g.mode=null;dent.to=0}if(!g.mode){if(Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return;clearTimeout(g.timer);if(ctl.enabled){g.mode='turn';return}
+  g.mode='pull';plane.setFromNormalAndCoplanarPoint(cam.getWorldDirection(vec()),g.h.w);B.wake();B.grab(g.h.b,g.h.w,moves);last3=B.grabbed().c}
+ if(g.mode==='pull'){const p=aim(e).intersectPlane(plane,vec());if(p){B.wake();B.pull(p)}}});
+el.addEventListener('pointerup',e=>{if(!g||e.pointerId!==g.id)return;const tap=!g.mode&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<7,h=g.h;letGo();if(tap&&brk){if(h)snap(h);return}if(tap)pick(h?.o||null,false,h)});
+el.addEventListener('pointercancel',letGo);
+el.onkeydown=e=>{const s=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!s||!zone)return;e.preventDefault();B.wake();last3=[ZONES[zone][2]].flat().map(i=>B.DOF[i]);for(const d of last3)d.held=true,d.v=s*2.5};
+
+// lecture en direct : articulation, muscles au travail, muscles étirés
+let last3=[];const say=(t,l)=>{const b=document.createElement('b');b.textContent=t;$('live').replaceChildren(b,...l.map(([c,x])=>{const s=document.createElement('span');s.className=c;s.textContent=x;return s}));$('live').hidden=false};
+const deg=x=>Math.round(Math.abs(x)*180/Math.PI),SIDE={_l:' gauche',_r:' droit'},FEM=/Épaule|Hanche|Cheville/;
+const tell=()=>{if(g?.mode==='push'||!last3.length)return;const rate=d=>Math.abs(d.q)*(/rot|twist/.test(d.k)?.5:1),d=last3.reduce((a,b)=>rate(b)>rate(a)?b:a);if(rate(d)<.03&&!B.grabbed()){$('live').hidden=true;last3=[];return}
+ const j=B.BONES[d.b].name.slice(-2),mine=B.bundles.filter(m=>m.m.t.some(([i])=>last3.includes(B.DOF[i]))).map(m=>({n:m.name||INFO[m.base].n,...B.read(m.m)})),top=(k,min,not=[])=>[...new Set(mine.filter(m=>m[k]>min&&!not.includes(m.n)).sort((a,b)=>b[k]-a[k]).map(m=>m.n))].slice(0,3).join(', ');
+ const z=d.r0||0,a=d.q+z,w=top('act',.15),s=top('len',.25,w.split(', ')),l=[];if(w)l.push(['w','Travaille : '+w]);if(s)l.push(['s','S’étire : '+s]);if(circ&&surge>.3)l.push(['v','Veines comprimées, le sang remonte plus vite']);
+ say(`${d.j}${SIDE[j]?SIDE[j]+(j==='_r'&&FEM.test(d.j)?'e':/orteils/.test(d.j)?'s':''):''} : ${a<0?d.neg:d.pos} ${deg(a)}° / ${deg((a<0?d.min:d.max)+z)}°`,l)};
+
+/* ---- blessures ---- */
+const MESH={},meshOf=k=>{if(MESH[k])return MESH[k];const o=items.find(o=>o.userData.key===k&&!o.userData.pc);if(!o)return null;const a=o.geometry.attributes.position,n=a.count,pos=new Float32Array(n*3),v=vec();for(let i=0;i<n;i++)v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(pos,i*3);return MESH[k]={key:k,pos,idx:o.geometry.index.array,o,full:o.geometry.index}};
+INFO.hematome={l:'sang',n:'Hématome',la:'Haematoma',d:'Collection de sang hors des vaisseaux. Sa taille dépend du curseur « Déplacement ».'};
+const pieces=[],wounds=[];let posed=false,brk=false,stack=false,cur=null;
+const EX=new THREE.Vector3;
+const addPiece=(src,geo,mat,u,data)=>{u.uId={value:items.length+1};mat.defines={...mat.defines,CUT:''};mat.onBeforeCompile=inject(u);mat.customProgramCacheKey=()=>'corps';const m=new THREE.SkinnedMesh(geo,mat);m.name=data.key;m.matrixAutoUpdate=false;m.frustumCulled=false;const w=src?src.matrixWorld:new THREE.Matrix4;m.matrix.copy(w);m.matrixWorld.copy(w);m.bind(skel,w.clone());m.userData={a:0,u,mus:src?.userData.mus,amp:src?.userData.amp,part:src?.userData.part,box:src?.userData.box,side:src?.userData.side||'',mask:src?.userData.mask,...data};items.push(m);pieces.push(m);scene.add(m);return m};
+// reconstruit tous les fragments ; appelé quand une blessure est ajoutée, retirée ou change de type
+const rebuild=()=>{for(const m of pieces){scene.remove(m);items.splice(items.indexOf(m),1);m.material.dispose();if(m.userData.own)m.geometry.dispose()}pieces.length=0;for(const k in MESH){const m=MESH[k];if(m.o.geometry.index!==m.full)m.o.geometry.setIndex(m.full);m.o.userData.cut=false}
+ B.off.clear();for(const u of U.uBru.value)u.w=0;for(const u of U.uMd.value)u.w=0;for(const o of items)o.userData.u.uShr.value.set(1,0);let nb=0,nm=0;const byKey={};
+ for(const w of wounds){w.b=X.build(w.les,w.side,meshOf);const f=w.side==='_r'?-1:1;for(const p of w.b.parts)for(const c of p.cuts){const m=(byKey[p.key]??=new Map);if(!m.has(p.comp))m.set(p.comp,[]);m.get(p.comp).push([c,w])}
+  for(const[x,y,z,r]of w.s?.bruise||[])if(nb<6)U.uBru.value[nb++].set(x*f/1e3,y/1e3,z/1e3,r/1e3);
+  for(const n of w.s?.off||[]){const[k,q]=n.split(':');for(const m of B.MUSCLES[k+w.side]||[])if(!q||m.name.startsWith(q))B.off.add(m)}
+  const blood=(g,bone,data)=>{const n=g.pos.length/3,geo=new THREE.BufferGeometry;geo.setAttribute('position',new THREE.BufferAttribute(g.pos,3));geo.setIndex(g.idx);geo.computeVertexNormals();const si=new Uint8Array(n*4),sw=new Uint8Array(n*4);for(let i=0;i<n;i++){si[i*4]=bone;sw[i*4]=255}geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4,true));const u={...noCut(),uAct:{value:Array.from({length:8},()=>new THREE.Vector2)},uPhase:{value:0},uSoft:{value:0},uKind:{value:0}};u.uHard.value=1;geo.computeBoundingBox();
+   addPiece(null,geo,new THREE.MeshStandardMaterial({color:'#7d0f12',roughness:.35,side:THREE.DoubleSide}),u,{key:'hematome',base:'hematome',l:'sang',mask:1<<bit[bone],box:geo.boundingBox,own:1,pc:1,w,...data})};
+  for(const h of w.s?.blood||[])if(nm<2&&meshOf('skull')){const d=vec(h.dir[0]*f,h.dir[1],h.dir[2]).normalize(),a=h.ang*Math.PI/180;w.h=[nm,h];U.uMd.value[nm].set(d.x,d.y,d.z,h.th/1e3);U.uMa.value[nm].set(a,h.shift/1e3,h.flat?1:0);nm++;blood(X.clot(meshOf('skull'),d,a,h.th/1e3,h.flat),B.ix('head'),{clot:1})}
+  for(const[bone,c,r]of w.s?.blob||[]){const g=new THREE.IcosahedronGeometry(1,4),p=g.attributes.position,a=new Float32Array(p.count*3),v=vec();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const j=1+.09*Math.sin(v.x*5+c[0])+.08*Math.sin(v.y*7+v.z*4);v.set(v.x*r[0]*j+c[0]*f,v.y*r[1]*j+c[1],v.z*r[2]*j+c[2]).divideScalar(1e3).toArray(a,i*3)}g.dispose();blood({pos:a,idx:Array.from({length:p.count},(_,i)=>i)},B.ix(bone),{at:vec(c[0]*f/1e3,c[1]/1e3,c[2]/1e3)})}
+  const L=w.s?.lung;if(L)for(const o of items){const k=o.userData.key,q=o.userData.u.uShr.value;if(k==='lung'+w.side)q.x=L.k;else if(/^(heart|coronary|trachea|bronchi|thymus|esophagus|vena_cava|aorta|pulmonary|lung)/.test(k)&&o.userData.u)q.y=L.shift*f/1e3}}
+ for(const k in byKey){const M=meshOf(k),o=M.o,gone=new Set(byKey[k].keys()),keepI=[];for(const c of X.split(M))if(!gone.has(c))for(const t of c.tri)keepI.push(M.full.array[t],M.full.array[t+1],M.full.array[t+2]);
+  if(keepI.length)o.geometry.setIndex(keepI);else o.userData.cut=true;
+  for(const[c,list]of byKey[k]){const ix3=[];for(const t of c.tri)ix3.push(M.full.array[t],M.full.array[t+1],M.full.array[t+2]);const g=new THREE.BufferGeometry;for(const a in o.geometry.attributes)g.setAttribute(a,o.geometry.attributes[a]);g.setIndex(ix3);
+   if(list.length>4)console.warn('plus de 4 traits sur',c.name||k);const cs=list.slice(-4).filter(([x])=>!x.whole),wh=list.find(([x])=>x.whole);
+   // le fragment 0 est l'os d'origine ; le fragment i est la part au-delà de la coupe i
+   for(let i=0;i<=cs.length;i++){if(i&&cs[i-1][0].crack)continue;const u={...o.userData.u,...noCut()};u.uHard.value=1;u.uNc.value=cs.length;u.uPiece.value=i;cs.forEach(([x],j)=>{u.uCa.value[j].set(x.n.x,x.n.y,x.n.z,x.w);u.uCb.value[j].set(x.n2.x,x.n2.y,x.n2.z,x.w2);u.uCs.value[j].set(x.c.x,x.c.y,x.c.z,x.r);u.uCj.value[j].set(x.jag,x.pitch,x.crack,0);u.uCe.value[j].copy(x.e)});
+    const mt=o.material.clone();mt.side=THREE.DoubleSide;mt.emissive.set('#000000');const mv=[wh,i?cs[i-1]:null].filter(Boolean),P0=new Float32Array(c.tri.length*3);const bx=new THREE.Box3;for(let t=0;t<ix3.length;t++)bx.expandByPoint(EX.fromArray(M.pos,ix3[t]*3));
+    addPiece(o,g,mt,u,{key:k,base:o.userData.base,l:o.userData.l,pc:1,comp:c,mv,box:bx,own:0})}}}
+ // corps sain : nuanceur léger d'origine
+ for(const o of items){const d=o.material.defines??={};if('INJ'in d!==wounds.length>0){if(wounds.length)d.INJ='';else delete d.INJ;o.material.needsUpdate=true}}
+ for(const o of pieces)paint(o,goal(o));place()};
+// place les fragments selon le curseur (0 réduit, 1 déplacé)
+const tm=new THREE.Matrix4;
+const place=()=>{for(const m of pieces){const u=m.userData;if(u.mv){u.u.uPc.value.identity();for(const[c,w]of u.mv)u.u.uPc.value.premultiply(X.matrix(c,w.k,tm))}
+  if(u.at)u.u.uPc.value.makeTranslation(u.at.x,u.at.y,u.at.z).multiply(tm.makeScale(u.w.k**.5,u.w.k**.5,u.w.k**.5)).multiply(tm.makeTranslation(-u.at.x,-u.at.y,-u.at.z));if(u.at)m.visible=u.w.k>.03&&u.a>.01;
+}
+ B.FX.length=0;let n=0;for(const x of U.uFb.value)x.x=-1;
+ for(const w of wounds)for(const f of w.b.fx){const F=X.matrix(f,w.k),R=X.turn(f,w.k);for(const i of f.kids){const p=B.FX[i];B.FX[i]=p?{F:F.clone().multiply(p.F),R:R.clone().multiply(p.R)}:{F,R}}if(f.soft&&n<4){U.uFx.value[n].copy(F);U.uFp.value[n].set(f.n.x,f.n.y,f.n.z,-f.n.dot(f.at));U.uFb.value[n].set(f.b,f.wide);n++}}
+ for(const w of wounds)if(w.h){U.uMd.value[w.h[0]].w=w.h[1].th/1e3;U.uMa.value[w.h[0]].y=w.h[1].shift/1e3}
+ B.wake();B.kin();sync(0);wake()};
+const heal=w=>{if(w)wounds.splice(wounds.indexOf(w),1);else wounds.length=0;rebuild();B.reset();posed=false;for(const x of wounds)pose(x);cur=wounds.at(-1)||null;if(!cur)$('inj').value='';showCase();refresh()};
+const pose=w=>{for(const k in w.s?.pose||{}){const d=B.DOF[k.replace('_l',w.side)];d.q=Math.min(d.max,Math.max(d.min,w.s.pose[k]*Math.PI/180*(k.includes('lumbar.side')&&w.side==='_r'?-1:1)));d.held=true;d.v=0;posed=true}B.wake()};
+const mirror=(a,s)=>s==='_r'?-a:a;
+const injure=(id,side=$('side').value)=>{const s=SCEN.find(x=>x.id===id);if(!s)return;if(s.mid)side='_l';if(!stack)wounds.length=0;else for(const w of wounds.slice())if(w.s===s)wounds.splice(wounds.indexOf(w),1);
+ $('inj').value=id;$('side').value=side;const w={s,side,k:1,les:s.l.map(l=>({...l}))};wounds.push(w);cur=w;gone.clear();iso=null;sel=null;$('card').hidden=true;rebuild();B.reset();posed=false;last3=[];$('live').hidden=true;for(const x of wounds)pose(x);
+ setZone(s.z.replace('_l',side));names.forEach((l,k)=>state[l]=+s.v[k]);step=-1;$('step').textContent='Vue personnalisée';showCase();refresh();look(w)};
+const look=w=>{const[x,y,z,r]=w.s.f,h=r/1e3;frame(new THREE.Box3().setFromCenterAndSize(vec(mirror(x,w.side)/1e3,y/1e3,z/1e3),vec(h*1.5,h*2,h*1.5)),mirror(w.s.a,w.side))};
+// structures à risque : celles de la fiche, ou les plus proches du trait mesurées sur le modèle
+const risk=w=>w.s?[...new Set(w.s.r.map(k=>{const b=k.replace('*','');return items.find(o=>!o.userData.pc&&(o.userData.key===b+(k!==b?w.side:'')||o.userData.key===b))}).filter(Boolean))].map(o=>[o]):w.near;
+const nearBy=p=>{const v=vec(),out=[];for(const o of items){const u=o.userData;if(u.pc||!/^(arteres|veines|nerfs|organes)$/.test(u.l))continue;if(u.box.distanceToPoint(p)>.03)continue;const a=o.geometry.attributes.position;let d=9;for(let i=0;i<a.count;i++)d=Math.min(d,v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).distanceToSquared(p));d=Math.sqrt(d);if(d<.03)out.push([o,Math.round(d*1e3)])}return out.sort((a,b)=>a[1]-b[1]).slice(0,6)};
+const E=(t,x,o={})=>{const e=Object.assign(document.createElement(t),o);if(x!==undefined)e.textContent=x;return e};
+const showCase=()=>{const c=$('case'),w=cur;c.hidden=!w;if(!w){free();return}const s=w.s,sd=s?.mid?'':w.side==='_l'?'côté gauche':'côté droit',out=[E('button','×',{id:'cx',ariaLabel:'Fermer et guérir',onclick:()=>heal()})];
+ if(s)out.push(E('h2',s.n),E('i',s.g+(sd?', '+sd:'')));
+ else{const i=w.les[0].info,L=i&&i.long?', tiers '+(i.t<.33?'proximal':i.t<.67?'moyen':'distal'):'';out.push(E('h2',w.name),E('i','Fracture '+X.TYPES[w.les[0].t][0]+L));const q=E('select',undefined,{ariaLabel:'Type de fracture'});for(const k in X.TYPES)q.append(E('option','Fracture '+X.TYPES[k][0],{value:k,selected:k===w.les[0].t}));q.onchange=()=>{w.les[0].t=q.value;rebuild();showCase();refresh()};const p=E('p');p.style.margin='8px 0 0';p.append(q);out.push(p)}
+ const moved=!s||s.l.some(l=>l.t!=='fis')||s.blob||s.lung;
+ if(moved&&!(w.les[0]?.t==='fis'&&!s)){const l=E('label',s?.blob&&!s.l.length?'Saignement':'Déplacement'),r=E('input',undefined,{type:'range',min:0,max:1.5,step:.05,value:w.k});r.oninput=()=>{w.k=+r.value;r.setAttribute('aria-valuetext',Math.round(w.k*100)+' %');place()};l.append(r);out.push(l)}
+ const near=risk(w);if(near.length){const b=E('div'),t=E('dt',s?'Structures à risque':'Structures les plus proches du trait');out.push(E('dl'));out.at(-1).append(t,b);b.style.margin='6px 0 0';for(const[o,d]of near)b.append(E('button',INFO[o.userData.base].n+(d!==undefined?' '+d+' mm':''),{onclick:()=>{const l=o.userData.l;if(!state[l])state[l]=2;pick(o)}}))}
+ const d=E('dl'),row=(t,x)=>x&&d.append(E('dt',t),E('dd',x));
+ if(s){const a=E('dl');a.append(E('dt','À ne pas manquer'),E('dd',s.w));out.push(a);row('Mécanisme',s.m);row('Signes',s.s);row('Imagerie',s.i);row('Classification',s.c);row('Prise en charge initiale',s.t)}
+ else{row('Mécanisme',X.TYPES[w.les[0].t][1]);row('À vérifier pour toute fracture','Peau (ouverte ou non), pouls et recoloration, sensibilité et motricité en aval, loges musculaires. Radiographies de face et de profil avec les articulations au-dessus et au-dessous.')}
+ const full=E('details',undefined,{open:innerWidth>=900});full.append(E('summary','Fiche complète'),d);out.push(full);if(s){const p=E('p');p.append(E('a',s.nt?'Chapitre StatPearls le plus proche : '+s.nt:'Lire le chapitre StatPearls (en anglais)',{href:'https://www.ncbi.nlm.nih.gov/books/NBK'+s.nbk+'/',target:'_blank',rel:'noopener'}));full.append(p)}
+ const st=E('button','Cumuler',{onclick:()=>{stack=!stack;press1(st,stack)}});press1(st,stack);out.push(st);
+ if(wounds.length>1){out.push(E('button','Retirer celle-ci',{onclick:()=>heal(w)}));for(const x of wounds)if(x!==w)out.push(E('button','Voir : '+(x.s?x.s.n:x.name),{onclick:()=>{cur=x;showCase();if(x.s)look(x)}}))}
+ c.replaceChildren(...out);c.scrollTop=0;free()};
+// casser l'os touché
+const snap=h=>{const u=h.o.userData,name=partOf(h)||INFO[u.base].n;$('brk').click();const w={side:u.key.endsWith('_r')?'_r':'_l',k:1,name:name+(u.side&&!/(gauche|droit)$/.test(name)?', '+u.side:''),les:[{k:u.key,p:h.p.clone(),world:1,t:/^(skull|pelvis|scapula|sternum)$/.test(u.base)?'fis':'trans'}],near:nearBy(h.p)};
+ if(!stack)wounds.length=0;wounds.push(w);cur=w;$('inj').value='';sel=null;$('card').hidden=true;rebuild();if(!stack){B.reset();posed=false}showCase();refresh();if(!zone){const p=h.w||h.p;frame(new THREE.Box3().setFromCenterAndSize(p,vec(.18,.34,.18)),Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z)*180/Math.PI)}};
+{let g='',o;for(const s of SCEN){if(s.g!==g){g=s.g;$('inj').append(o=E('optgroup',undefined,{label:g}))}o.append(E('option',s.n,{value:s.id}))}}
+addEventListener('error',e=>oops(e.message));
+$('inj').onchange=e=>e.target.value?injure(e.target.value):heal();$('side').onchange=()=>{if(cur?.s&&!cur.s.mid){if(stack)wounds.splice(wounds.indexOf(cur),1);injure(cur.s.id)}};
+$('brk').onclick=()=>{brk=!brk;press1($('brk'),brk);stage.classList.toggle('break',brk);if(brk){pick(null);if(state.os<2||state.peau>1||state.muscles>1)setStep(zone||step>2?4:7);say('Touchez l’os à casser',[['s','Le trait passera par ce point.']])}else $('live').hidden=true;last3=[]};
+Object.assign(window.atlas,{injure,heal,wounds,pieces,snap,SCEN});
+
+// muscles voisins de chaque segment : ils pressent ses veines
+const NEAR={};for(const s of['_l','_r'])Object.assign(NEAR,{['uarm'+s]:['upper_arm_muscles'+s],['farm'+s]:['forearm_muscles'+s],['thigh'+s]:['quadriceps'+s,'hamstrings'+s,'adductors'+s],['shank'+s]:['calf'+s,'shin_muscles'+s]});
+let clock=0,surge=0;const sync=dt=>{bones.forEach((b,i)=>{b.position.copy(B.pose.P[i]);b.quaternion.copy(B.pose.Q[i])});
+ for(let i=0;i<N;i++)U.uLag.value[i].copy(B.lag[i]).applyQuaternion(qi.copy(B.pose.Q[i]).invert());
+ for(const o of items){const u=o.userData;if(!u.mus)continue;u.mus.forEach((b,i)=>{const m=B.read(b),l=Math.max(0,m.len);u.u.uAct.value[i].set((.65*m.act+.35*Math.max(0,-m.len)-.5*l)*u.amp[i],m.act>.1?m.act:-l)})}
+ const rise={};surge*=Math.exp(-dt*1.5);for(const n in NEAR){const i=B.ix(n),p=Math.max(...NEAR[n].flatMap(k=>B.MUSCLES[k].map(m=>B.read(m).act))),k=(/arm/.test(n)?'arm':'leg')+n.slice(-2);rise[k]=(rise[k]||0)+(dt?Math.max(0,p-U.uPump.value[i])/dt:0);U.uPump.value[i]=p}
+ for(const k in rise)surge=Math.max(surge,Math.min(1,rise[k]*.5));
+ // les valvules interdisent le reflux : la phase ne fait qu'avancer
+ if(circ){clock+=dt;for(const o of items)if(o.userData.l==='veines')o.userData.u.uPhase.value+=dt*(.8+Math.min(5,4*(rise[o.userData.key.slice(-5)]||0)));const t=clock*70/60,p=t%1;U.uT.value=t;U.uBeat.value=p<.35?Math.sin(p/.35*Math.PI):0;U.uBreath.value=.5-.5*Math.cos(clock*Math.PI/2)}
+ U.uCirc.value=circ?1:0;
+ if(dt){for(let i=0;i<4;i++){const h=dt/4;dent.v+=(900*(dent.to-dent.x)-15*dent.v)*h;dent.x+=dent.v*h}}U.uPress.value.w=dent.x};
+const qi=new THREE.Quaternion;
+
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h);cam.aspect=w/h;free()};
+let lift=[0,0,0];const free=()=>{const wide=innerWidth>=900,k=$('case');if((k.parentNode===stage)!==wide)wide?$('card').before(k):$('phy').after(k);const w=stage.clientWidth,h=stage.clientHeight,t=w<700?62:0,c=$('card').hidden?k:$('card'),b=c.hidden||c===k||w>=900?0:c.offsetHeight+12,x=wide&&c===k&&!c.hidden?c.offsetWidth+16:0;lift=[t,b,x];cam.setViewOffset(w,h,-x/2,(b-t)/2,w,h);wake()};
+size();frame(all,14);setStep(0);for(const o of items)paint(o,goal(o));sync(0);
+const ro=new ResizeObserver(()=>{const p=cam.aspect;size();if(Math.abs(p-cam.aspect)>.05&&!sel)frame(home())});ro.observe(stage);
+$('load').hidden=true;let last=0,held=0,said=0;
+const tick=t=>{const dt=Math.min(.05,(t-last)/1e3);last=t;
+ if(fly){fly.t=Math.min(1,fly.t+dt/.7);const k=ease(fly.t);ctl.target.lerpVectors(fly.q,fly.c,k);const a=fly.p.clone().sub(fly.q),b=fly.to.clone().sub(fly.c),sa=new THREE.Spherical().setFromVector3(a),sb=new THREE.Spherical().setFromVector3(b);let dth=sb.theta-sa.theta;dth=Math.atan2(Math.sin(dth),Math.cos(dth));cam.position.setFromSphericalCoords(sa.radius+(sb.radius-sa.radius)*k,sa.phi+(sb.phi-sa.phi)*k,sa.theta+dth*k).add(ctl.target);if(fly.t===1)fly=null;wake()}
+ if(fading){fading=false;for(const o of items){const g=goal(o),a=o.userData.a;if(a!==g){const n=still?g:a+Math.sign(g-a)*Math.min(Math.abs(g-a),dt*4);paint(o,n);if(n!==g)fading=true}}wake()}
+ held=Math.min(held+dt,.05);const soft=Math.abs(dent.x-dent.to)>1e-4||Math.abs(dent.v)>1e-3;
+ // la circulation seule tourne à 30 images/s pour ménager la batterie
+ if(B.awake()||soft||circ&&held>.03){B.step(held);sync(held);held=0;wake();if(t-said>150){said=t;tell()}}
+ ctl.update();if(dirty){dirty=false;R.render(scene,cam)}requestAnimationFrame(tick)};
+shoot({clientX:0,clientY:0},()=>true);requestAnimationFrame(tick);window.atlas.pick=k=>{const o=items.find(o=>o.userData.key===k);iso=k;pick(o,true)};window.atlas.setStep=setStep;window.atlas.ready=1;
+}catch(e){fail(e)}
+</script>
+<script type="module">
+// installation : par l'application Claude pour ordinateur, ou par le navigateur quand la page est un site
+const $=i=>document.getElementById(i),b=$('install'),offer=(t,f)=>{b.textContent=t;b.onclick=f;b.hidden=false};
+if(window.claude?.use){
+ claude.use('desktop').then(async d=>{
+  if(d?.app){const f=new FileReader;f.onload=()=>d.app.dock.setIcon(f.result).catch(console.warn);f.readAsDataURL(await(await fetch('icons/icon-192.png')).blob());return}
+  const look=async()=>{const s=await d?.install?.state();if(s==='available')offer('Installer l’application',()=>d.install.request().then(look,console.warn));else if(s==='installed'&&d.install.open)offer('Ouvrir l’application',()=>d.install.open().catch(console.warn));else b.hidden=true};await look()}).catch(console.warn);
+ claude.use('downloads').then(d=>{if(!d)return;$('model').hidden=false;$('model').onclick=async()=>{const say=t=>$('modelsay').textContent=t;try{say('Préparation du fichier');const{zip}=await import('./zip.js'),r=await fetch('atlas.glb');if(!r.ok)throw Error(r.status);await d.save({filename:'atlas-modele.zip',data:zip('atlas.glb',new Uint8Array(await r.arrayBuffer()))});say('Fichier enregistré.')}catch(e){say(e?.code==='declined'?'Enregistrement annulé.':'Enregistrement impossible : '+(e?.message||e))}}}).catch(console.warn);
+}else{
+ navigator.serviceWorker?.register('sw.js').catch(console.warn);
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer('Installer l’application',async()=>{await e.prompt();b.hidden=true})});
+ addEventListener('appinstalled',()=>{b.hidden=true});
+}
+</script></body></html>

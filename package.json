@@ -1,0 +1,12 @@
+{
+  "name": "atlas-corps-humain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/zip.mjs && node test/test.mjs",
+    "start": "npx serve ."
+  },
+  "devDependencies": {
+    "three": "0.160.0"
+  }
+}
